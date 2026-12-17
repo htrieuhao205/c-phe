@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role and associated branch.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Email used for login"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "MANAGER", "WAREHOUSE", "STAFF"]
+        },
+        "branchId": {
+          "type": "string"
+        },
+        "hourlyWage": {
+          "type": "number"
+        }
+      },
+      "required": ["email", "displayName", "role"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Coffee or other product sold in POS.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["COFFEE", "TEA", "FREEZE", "FOOD"]
+        },
+        "colorCode": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "recipe": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inventoryItemId": { "type": "string" },
+              "quantity": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["name", "price", "category", "colorCode", "recipe"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Inventory stock tracker for multiple branches.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "stocks": {
+          "type": "object",
+          "additionalProperties": { "type": "number" }
+        },
+        "category": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "minQuota": {
+          "type": "number"
+        }
+      },
+      "required": ["name", "unit", "stocks"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Recorded customer order via POS.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "product": { "type": "object" },
+              "quantity": { "type": "number" },
+              "note": { "type": "string" },
+              "subtotal": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["CASH", "TRANSFER", "CARD"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "COMPLETED", "CANCELLED"]
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "branchId": {
+          "type": "string"
+        },
+        "staffId": {
+          "type": "string"
+        }
+      },
+      "required": ["orderNumber", "items", "totalAmount", "paymentMethod", "status", "timestamp", "branchId", "staffId"]
+    },
+    "ShiftReport": {
+      "title": "ShiftReport",
+      "description": "End of shift report storing finance and inventory.",
+      "type": "object",
+      "properties": {
+        "branchId": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "shiftName": {
+          "type": "string"
+        },
+        "reportedBy": {
+          "type": "string"
+        },
+        "finance": {
+          "type": "object"
+        },
+        "inventory": {
+          "type": "array"
+        },
+        "attendance": {
+          "type": "array"
+        }
+      },
+      "required": ["branchId", "date", "shiftName", "reportedBy", "finance", "inventory", "attendance"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Extended app user details keyed by firebase auth UID"
+    },
+    "products/{productId}": {
+       "schema": { "$ref": "#/entities/Product" },
+       "description": "List of products to sell"
+    },
+    "inventory/{itemId}": {
+       "schema": { "$ref": "#/entities/InventoryItem" },
+       "description": "Inventory list with stocks map keyed by branch"
+    },
+    "orders/{orderId}": {
+       "schema": { "$ref": "#/entities/Order" },
+       "description": "Orders mapped by ID"
+    },
+    "reports/{reportId}": {
+       "schema": { "$ref": "#/entities/ShiftReport" },
+       "description": "Shift reports mapped by ID"
+    }
+  }
+}
